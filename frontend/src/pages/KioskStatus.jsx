@@ -1,4 +1,5 @@
-import { Radio } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronRight, Radio } from 'lucide-react';
 import { formatDateTime } from '../lib/format';
 
 // The kiosk is the thing that actually delivers, so its pulse is always on
@@ -34,7 +35,7 @@ export function KioskCard({ overview }) {
   const sats = overview.satellites || [];
   const up = sats.filter((s) => s.online).length;
   return (
-    <div className="overflow-hidden rounded-panel border border-rose-100 bg-white p-4 shadow-card">
+    <Link to="/kiosks" className="group block overflow-hidden rounded-panel border border-rose-100 bg-white p-4 shadow-card transition-shadow hover:shadow-lift">
       <div className="flex items-center gap-3">
         <span aria-hidden="true"
           className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${online ? 'bg-positive-soft text-positive' : 'bg-critical-soft text-critical'}`}>
@@ -58,6 +59,9 @@ export function KioskCard({ overview }) {
           Sends wait in the queue until it checks in.
         </p>
       )}
-    </div>
+      <p className="mt-3 flex items-center gap-1 border-t border-ink-100 pt-3 text-xs font-semibold text-rose-700">
+        Manage kiosks <ChevronRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+      </p>
+    </Link>
   );
 }

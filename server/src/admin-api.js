@@ -576,4 +576,49 @@ router.get('/kiosk-status', wrap(async (req, res) => {
   });
 }));
 
+// ---------- kiosk management ----------
+
+// The primary kiosk plus every satellite that has ever checked in, with where
+// each one is in-world. A satellite deleted in-world can't say goodbye — its
+// row stays (offline) until it's forgotten here.
+router.get('/kiosks', wrap(async (req, res) => {
+  const k = await kioskRow();
+  const online = (seen) => Boolean(seen) && Date.now() - Date.parse(seen) < config.kioskOfflineMs;
+  const signups = Object.fromEntries((await db.all(
+    'SELECT source, COUNT(*) AS n FROM subscribers GROUP BY source')).map((r) => [r.source, r.n]));
+  const sats = await db.all('SELECT * FROM satellites ORDER BY LOWER(label), object_key');
+  res.json({
+    primary: {
+      online: await kioskOnline(),
+      lastSeen: k ? k.last_seen : null,
+      region: (k && k.region) || '', pos: (k && k.pos) || '', parcel: (k && k.parcel) || '',
+      items: k ? JSON.parse(k.inventory).length : 0,
+    },
+    satellites: sats.map((s) => ({
+      key: s.object_key, label: s.label, list: s.list_name,
+      region: s.region, pos: s.pos || '', parcel: s.parcel || '',
+      lastSeen: s.last_seen, firstSeen: s.first_seen || null,
+      online: online(s.last_seen),
+      signups: signups[s.label] || 0,
+    })),
+  });
+}));
+
+// Forget one satellite. If it still exists in-world it re-registers on its
+// next heartbeat, so this is safe to get wrong.
+router.delete('/kiosks/satellites/:key', wrap(async (req, res) => {
+  const key = String(req.params.key || '').toLowerCase();
+  if (!UUID_RE.test(key)) return res.status(400).json({ error: 'bad object key' });
+  const r = await db.run('DELETE FROM satellites WHERE object_key = ?', [key]);
+  if (!r.changes) return res.status(404).json({ error: 'no such satellite' });
+  res.json({ ok: true });
+}));
+
+// Forget every satellite that hasn't checked in within the offline window.
+router.post('/kiosks/forget-offline', wrap(async (req, res) => {
+  const cutoff = new Date(Date.now() - config.kioskOfflineMs).toISOString();
+  const r = await db.run('DELETE FROM satellites WHERE last_seen < ?', [cutoff]);
+  res.json({ ok: true, forgotten: r.changes });
+}));
+
 module.exports = { router };

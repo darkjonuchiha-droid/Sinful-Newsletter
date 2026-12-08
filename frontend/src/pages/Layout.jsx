@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { CalendarDays, Gift, Users } from 'lucide-react';
+import { CalendarDays, Gift, RadioTower, Users } from 'lucide-react';
 import Shell from '../components/Shell';
 import KioskStatus, { KioskCard } from './KioskStatus';
 import { useApi } from '../lib/useApi';
@@ -26,6 +26,7 @@ export default function Layout() {
   }, [reload]);
 
   const inFlight = (data?.sending || []).reduce((n, s) => n + (s.pending || 0), 0);
+  const offlineSats = (data?.satellites || []).filter((s) => !s.online).length;
 
   const items = [
     {
@@ -34,6 +35,10 @@ export default function Layout() {
     },
     { to: '/subscribers', label: 'Subscribers', icon: Users },
     { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+    {
+      to: '/kiosks', label: 'Kiosks', icon: RadioTower,
+      count: offlineSats, countLabel: `${offlineSats} satellites offline`, countTone: 'muted',
+    },
   ];
 
   const title = items.find((i) => pathname.startsWith(i.to))?.label || 'Hub';

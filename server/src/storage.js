@@ -113,6 +113,13 @@ async function initSqlite() {
   try { db.exec('ALTER TABLE deliveries ADD COLUMN only_online INTEGER'); } catch (e) { /* exists */ }
   try { db.exec("ALTER TABLE subscribers ADD COLUMN display_name TEXT NOT NULL DEFAULT ''"); } catch (e) { /* exists */ }
   try { db.exec('ALTER TABLE packages ADD COLUMN is_public INTEGER NOT NULL DEFAULT 1'); } catch (e) { /* exists */ }
+  // where kiosks are in-world (reported by script v3+ hellos)
+  for (const t of ['kiosk', 'satellites']) {
+    for (const c of ['region', 'pos', 'parcel']) {
+      try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`); } catch (e) { /* exists */ }
+    }
+  }
+  try { db.exec('ALTER TABLE satellites ADD COLUMN first_seen TEXT'); } catch (e) { /* exists */ }
   return {
     kind: 'sqlite',
     async all(sql, p = []) { return db.prepare(sql).all(...p); },
@@ -135,6 +142,12 @@ async function initPg() {
   await pool.query('ALTER TABLE deliveries ADD COLUMN IF NOT EXISTS only_online INTEGER');
   await pool.query("ALTER TABLE subscribers ADD COLUMN IF NOT EXISTS display_name TEXT NOT NULL DEFAULT ''");
   await pool.query('ALTER TABLE packages ADD COLUMN IF NOT EXISTS is_public INTEGER NOT NULL DEFAULT 1');
+  for (const t of ['kiosk', 'satellites']) {
+    for (const c of ['region', 'pos', 'parcel']) {
+      await pool.query(`ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS ${c} TEXT NOT NULL DEFAULT ''`);
+    }
+  }
+  await pool.query('ALTER TABLE satellites ADD COLUMN IF NOT EXISTS first_seen TEXT');
   const conv = (sql) => { let i = 0; return sql.replace(/\?/g, () => '$' + (++i)); };
   return {
     kind: 'pg',

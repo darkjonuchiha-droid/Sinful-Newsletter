@@ -1,5 +1,5 @@
 // ============================================================
-// Sinful Newsletter Satellite v1.0
+// Sinful Newsletter Satellite v1.1
 // Lightweight signup point for the Sinful Newsletter Hub.
 //
 // Place these anywhere — other parcels, other sims. They do
@@ -62,11 +62,20 @@ flushOutbox()
     req("POST", "/event", llLinksetDataRead(k), "eventout", k);
 }
 
+// Where this object is: whole-metre "x/y/z" plus the parcel name, so the
+// hub can show and map every kiosk.
+list whereAmI()
+{
+    vector p = llGetPos();
+    string pos = (string)((integer)p.x) + "/" + (string)((integer)p.y) + "/" + (string)((integer)p.z);
+    string parcel = llList2String(llGetParcelDetails(p, [PARCEL_DETAILS_NAME]), 0);
+    return ["region", llGetRegionName(), "pos", pos, "parcel", parcel];
+}
+
 hello()
 {
     string body = llList2Json(JSON_OBJECT,
-        ["key", (string)llGetKey(), "label", LABEL,
-         "region", llGetRegionName(), "list", LIST_NAME]);
+        ["key", (string)llGetKey(), "label", LABEL, "list", LIST_NAME] + whereAmI());
     req("POST", "/sat-hello", body, "hello", "");
 }
 
@@ -101,6 +110,8 @@ default
         if (c & CHANGED_OWNER) llResetScript();
         if (c & (CHANGED_REGION_START | CHANGED_REGION | CHANGED_TELEPORT)) hello();
     }
+
+    moving_end() { hello(); } // moved in-world: report the new spot now
 
     touch_start(integer n)
     {

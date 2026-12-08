@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import Packages from './pages/Packages';
 import Subscribers from './pages/Subscribers';
 import Calendar from './pages/Calendar';
+import Kiosks from './pages/Kiosks';
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <Route path="/packages" element={<Packages />} />
         <Route path="/subscribers" element={<Subscribers />} />
         <Route path="/calendar" element={<Calendar />} />
+        <Route path="/kiosks" element={<Kiosks />} />
       </Route>
       <Route path="*" element={<Navigate to="/packages" replace />} />
     </Routes>

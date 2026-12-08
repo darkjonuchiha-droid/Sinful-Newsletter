@@ -57,6 +57,18 @@ async function latestPackageFor(uuid) {
   return { id: p.id, name: p.name, msg: p.message, items: JSON.parse(p.items) };
 }
 
+// In-world location from a hello: region name, "x/y/z" whole-metre position,
+// parcel name. Older scripts send only some (or none) of these.
+function locationFrom(body) {
+  const b = body || {};
+  const pos = typeof b.pos === 'string' && /^\d{1,3}\/\d{1,3}\/\d{1,4}$/.test(b.pos) ? b.pos : '';
+  return {
+    region: typeof b.region === 'string' ? b.region.slice(0, 64) : '',
+    pos,
+    parcel: typeof b.parcel === 'string' ? b.parcel.slice(0, 63) : '',
+  };
+}
+
 async function touchKiosk() {
   await db.run('UPDATE kiosk SET last_seen = ? WHERE id = 1', [db.now()]);
 }
@@ -144,6 +156,11 @@ router.post('/hello', wrap(async (req, res) => {
       .filter(i => i && typeof i.name === 'string')
       .map(i => ({ name: i.name, type: String(i.type || 'item'), ok: i.ok ? 1 : 0 }));
     await db.run('UPDATE kiosk SET inventory = ? WHERE id = 1', [JSON.stringify(clean)]);
+  }
+  const loc = locationFrom(req.body);
+  if (loc.region) {
+    await db.run('UPDATE kiosk SET region = ?, pos = ?, parcel = ? WHERE id = 1',
+      [loc.region, loc.pos, loc.parcel]);
   }
   await touchKiosk();
   await fireDueSchedules(); // before counting, so fresh sends are picked up now
@@ -334,14 +351,15 @@ router.post('/sat-hello', wrap(async (req, res) => {
     return res.status(400).json({ error: 'bad object key' });
   }
   const lbl = String(label || 'Satellite').slice(0, 24);
+  const loc = locationFrom(req.body);
   await db.run(`
-    INSERT INTO satellites (object_key, label, region, list_name, last_seen)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO satellites (object_key, label, region, pos, parcel, list_name, last_seen, first_seen)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (object_key) DO UPDATE SET
-      label = EXCLUDED.label, region = EXCLUDED.region,
-      list_name = EXCLUDED.list_name, last_seen = EXCLUDED.last_seen
-  `, [key.toLowerCase(), lbl, String(region || '').slice(0, 64),
-    String(list || '').slice(0, 20), db.now()]);
+      label = EXCLUDED.label, region = EXCLUDED.region, pos = EXCLUDED.pos,
+      parcel = EXCLUDED.parcel, list_name = EXCLUDED.list_name, last_seen = EXCLUDED.last_seen
+  `, [key.toLowerCase(), lbl, String(region || '').slice(0, 64), loc.pos, loc.parcel,
+    String(list || '').slice(0, 20), db.now(), db.now()]);
   const listNames = (await db.all('SELECT name FROM lists ORDER BY LOWER(name)')).map(r => r.name);
   let listOk = true;
   if (list) {

@@ -9,7 +9,7 @@ import Spinner from './Spinner';
 // The app frame: a white rounded board on blush paper — a soft pink sidebar
 // (wordmark, sections, the kiosk card, sign out) beside a header with the
 // breadcrumb and page title, over a tinted content well.
-//   items:    [{ to, label, icon, end?, count?, countLabel? }] — count > 0 shows a pill
+//   items:    [{ to, label, icon, end?, count?, countLabel?, countTone? }] — count > 0 shows a pill ('muted' = grey)
 //   title:    the current page's title (the page <h1>)
 //   status:   small live indicator for the header (kiosk pill)
 //   sideCard: the card at the foot of the sidebar
@@ -23,7 +23,7 @@ export default function Shell({ items, title, status, sideCard, children }) {
 
   const nav = (onNavigate) => (
     <ul className="flex flex-col gap-1">
-      {items.map(({ to, label, icon: Icon, end, count, countLabel }) => (
+      {items.map(({ to, label, icon: Icon, end, count, countLabel, countTone }) => (
         <li key={to}>
           <NavLink to={to} end={end} onClick={onNavigate}
             className={({ isActive }) => [
@@ -35,7 +35,7 @@ export default function Shell({ items, title, status, sideCard, children }) {
             <Icon size={18} aria-hidden="true" />
             {label}
             {count > 0 && (
-              <span className="tabular ml-auto rounded-full bg-rose-600 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
+              <span className={`tabular ml-auto rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none ${countTone === 'muted' ? 'bg-ink-200 text-ink-700' : 'bg-rose-600 text-white'}`}>
                 <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
                 <span className="sr-only">{countLabel}</span>
               </span>
