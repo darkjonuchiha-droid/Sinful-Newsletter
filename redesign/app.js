@@ -131,6 +131,33 @@ async function loadOverview() {
       + (s.list ? ` → list "${s.list}"` : '')).join('');
   $('#sub-count').textContent = subscribers;
   renderPendingLookups(pendingLookups);
+  renderStats();
+}
+
+// Stat tiles. Everything here is already returned by /overview and /lists —
+// no new endpoint, no invented metric.
+function renderStats() {
+  const o = state.overview;
+  if (!o) return;
+  const pending = (o.sending || []).reduce((n, s) => n + (s.pending || 0), 0);
+  const failed = (o.sending || []).reduce((n, s) => n + (s.failed || 0), 0);
+  const lists = (state.lists || []).length;
+  const tiles = [
+    { tone: '', ico: '✉', label: 'Subscribers', value: o.subscribers,
+      note: o.inactive ? `${o.inactive} inactive` : 'all active' },
+    { tone: 'tone-gold', ico: '◆', label: 'Lists', value: lists,
+      note: lists ? 'audience segments' : 'none yet' },
+    { tone: 'tone-ok', ico: '⚑', label: 'Packages', value: o.packages,
+      note: o.packages ? 'composed' : 'none yet' },
+    { tone: pending ? 'tone-warn' : 'tone-ok', ico: '↻', label: 'In flight', value: pending,
+      note: failed ? `${failed} failed` : (pending ? 'being delivered' : 'nothing queued') },
+  ];
+  $('#stat-row').innerHTML = tiles.map(t => `
+    <div class="stat-tile ${t.tone}">
+      <span class="stat-label"><span class="stat-ico">${t.ico}</span>${esc(t.label)}</span>
+      <span class="stat-value">${t.value}</span>
+      <span class="stat-note">${esc(t.note)}</span>
+    </div>`).join('');
 }
 
 function renderPendingLookups(lookups) {
@@ -731,6 +758,7 @@ async function loadLists() {
   state.lists = data.lists;           // real lists (membership-editable)
   state.special = data.special || []; // system audiences (auto, negative ids)
   renderListChips();
+  renderStats();
 }
 
 // Real lists + system audiences, for send/schedule target pickers.

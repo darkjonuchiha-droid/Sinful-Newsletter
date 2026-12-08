@@ -54,13 +54,15 @@ onboarding, no team, no permissions.
 
 ## Current aesthetic
 
-Deliberately "velvet noir" — dark plum/wine background, rose (`#ff3d6e`)
-as the action colour, gold (`#d9a441`) for secondary data, italic
-*Fraunces* display type over *Karla* body text. The venue is a sensual,
-adult, nightlife brand: the interface should feel like a **members' club
-after midnight**, not like enterprise SaaS or a generic admin template.
+"Powder room" — white cards on blush paper (`#FDF9F7`), rose
+(`#C9184A`) as the action colour, gold (`#876517`) for data accents,
+italic *Fraunces* display over *Instrument Sans* body and *IBM Plex
+Mono* for figures. The venue is a sensual, adult, nightlife brand, so it
+should read **boutique and expensive**, not like generic admin software.
 
-Light mode is not required.
+Light only; there is no dark theme. Every colour here is contrast-checked
+against WCAG AA — note that gold is a fill/border colour and only the
+deepened `#876517` is safe for text on white.
 
 ## What to improve
 

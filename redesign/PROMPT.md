@@ -31,12 +31,13 @@ marketing surface. It is a personal instrument, not a product.
   hierarchy, deliberate rhythm, generous negative space where it earns
   attention, tight density where the owner does bulk work.
 
-Keep the existing direction as your starting point — dark, wine/plum,
-rose as the action colour, gold as the secondary accent, an italic
-display face over a clean body face — but treat it as a foundation to
-refine, not a constraint. If a better palette or type pairing serves
-"elegant" more strongly, propose it and show me. Dark mode only; no
-light theme needed.
+Keep the existing direction as your starting point — white cards on
+blush paper, rose as the action colour, gold as the data accent, an
+italic display face over a clean body face — but treat it as a
+foundation to refine, not a constraint. Light only; no dark theme.
+Whatever you change, keep it contrast-checked: saturated colour on white
+fails fast, so tinted pills use a pale background with deep text, and
+gold is a fill/border colour unless deepened for text.
 
 **Priorities, highest first:**
 
