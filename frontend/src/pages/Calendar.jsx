@@ -62,8 +62,7 @@ export default function Calendar() {
 
   return (
     <>
-      <PageHeader title="Calendar"
-        description="Scheduled sends fire on the kiosk's next heartbeat. Tap a scheduled one to cancel it."
+      <PageHeader description="Scheduled sends fire on the kiosk's next heartbeat. Tap a scheduled one to cancel it."
         actions={
           <div className="flex items-center gap-1.5">
             <Button variant="secondary" size="sm" icon={ChevronLeft} onClick={() => shift(-1)} aria-label="Previous month" />

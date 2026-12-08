@@ -178,8 +178,7 @@ export default function Subscribers() {
 
   return (
     <>
-      <PageHeader title="Subscribers"
-        description="Add by UUID or legacy name — names are resolved by your kiosk in-world."
+      <PageHeader description="Add by UUID or legacy name — names are resolved by your kiosk in-world."
         actions={<Button variant="secondary" icon={RefreshCw} onClick={refreshNames}>Re-fetch display names</Button>} />
 
       {/* audiences */}
@@ -208,14 +207,14 @@ export default function Subscribers() {
         <form onSubmit={add} className="flex gap-2">
           <input value={addInput} onChange={(e) => setAddInput(e.target.value)} aria-label="UUID or legacy name to add"
             placeholder='UUID or legacy name, e.g. "Lelouch Resident"'
-            className="h-10 min-w-0 flex-1 rounded-control border border-ink-300 bg-white px-3 focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20" />
-          <Button type="submit" icon={UserPlus} loading={adding}>Add</Button>
+            className="h-10 min-w-0 flex-1 rounded-full border border-ink-200 bg-white px-4 shadow-card focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20" />
+          <Button type="submit" icon={UserPlus} loading={adding} className="rounded-full">Add</Button>
         </form>
         <div className="relative">
-          <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
           <input type="search" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Search subscribers"
             placeholder="Search name or UUID…"
-            className="h-10 w-full rounded-control border border-ink-300 bg-white pl-9 pr-3 focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20" />
+            className="h-10 w-full rounded-full border border-ink-200 bg-white pl-10 pr-4 shadow-card focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20" />
         </div>
       </div>
 
