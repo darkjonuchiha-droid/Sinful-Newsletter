@@ -1,0 +1,17 @@
+{
+  "name": "sinful-newsletter",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Web-managed Second Life newsletter hub — React admin + Express API, paired with the in-world kiosk",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "build": "npm --prefix frontend install --no-audit --no-fund && npm --prefix frontend run build",
+    "start": "node server/src/index.js",
+    "dev:api": "node server/src/index.js",
+    "dev:web": "npm --prefix frontend run dev"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "pg": "^8.13.0"
+  }
+}

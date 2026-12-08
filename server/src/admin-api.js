@@ -161,14 +161,30 @@ router.get('/subscribers', wrap(async (req, res) => {
     params.push(like, raw, like, raw, like);
   }
   if (where.length) sql += ' WHERE ' + where.join(' AND ');
-  sql += ' ORDER BY LOWER(s.name) LIMIT 500';
-  const rows = await db.all(sql, params);
-  // Attach each subscriber's list memberships (portable: assembled in JS).
-  const mem = await db.all(
-    'SELECT m.uuid, l.id, l.name FROM list_members m JOIN lists l ON l.id = m.list_id');
+
+  // Paged: previously a silent LIMIT 500 hid everyone past row 500.
+  // Defaults to 50 per page; pageSize is clamped to 1–200.
+  const pageSize = Math.min(200, Math.max(1, Number(req.query.pageSize) || 50));
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const countSql = sql.replace(/^SELECT s\.\* FROM/, 'SELECT COUNT(*) AS n FROM');
+  const total = (await db.get(countSql, params)).n;
+  // Sort by what the admin sees: the display name, falling back to legacy.
+  sql += ` ORDER BY LOWER(COALESCE(NULLIF(s.display_name, ''), s.name)) LIMIT ? OFFSET ?`;
+  const rows = await db.all(sql, [...params, pageSize, (page - 1) * pageSize]);
+
+  // List memberships for just this page (portable: assembled in JS).
   const byUuid = {};
-  for (const m of mem) (byUuid[m.uuid] = byUuid[m.uuid] || []).push({ id: m.id, name: m.name });
-  res.json({ subscribers: rows.map(r => ({ ...r, lists: byUuid[r.uuid] || [] })) });
+  if (rows.length) {
+    const ph = rows.map(() => '?').join(',');
+    const mem = await db.all(
+      `SELECT m.uuid, l.id, l.name FROM list_members m JOIN lists l ON l.id = m.list_id
+       WHERE m.uuid IN (${ph})`, rows.map(r => r.uuid));
+    for (const m of mem) (byUuid[m.uuid] = byUuid[m.uuid] || []).push({ id: m.id, name: m.name });
+  }
+  res.json({
+    subscribers: rows.map(r => ({ ...r, lists: byUuid[r.uuid] || [] })),
+    page, pageSize, total,
+  });
 }));
 
 // Add by UUID or by legacy name (name resolution is delegated to the kiosk).
@@ -530,7 +546,7 @@ router.delete('/schedules/:id', wrap(async (req, res) => {
 router.get('/deliveries', wrap(async (req, res) => {
   const pkgId = Number(req.query.package_id) || 0;
   const rows = await db.all(`
-    SELECT d.id, d.uuid, d.status, d.queued_at, d.sent_at, s.name
+    SELECT d.id, d.uuid, d.status, d.queued_at, d.sent_at, s.name, s.display_name
     FROM deliveries d LEFT JOIN subscribers s ON s.uuid = d.uuid
     WHERE d.package_id = ? ORDER BY d.id DESC LIMIT 100
   `, [pkgId]);

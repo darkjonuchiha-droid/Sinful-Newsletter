@@ -30,8 +30,9 @@ Same code, both tested.
 **Option A — free cloud (GitHub + Vercel + Neon), recommended:**
 
 1. Push this repo to GitHub.
-2. On [vercel.com](https://vercel.com): *New Project* → import the repo →
-   set **Root Directory** to `server`.
+2. On [vercel.com](https://vercel.com): *New Project* → import the repo and
+   leave **Root Directory** at the repo root (`vercel.json` there builds the
+   admin UI and routes `/api` and `/u` to the Express function).
 3. In the project's *Storage* tab, add the **Neon** (Postgres) integration —
    it sets `DATABASE_URL` automatically. Free tiers of both are far more
    than this app needs.
@@ -43,11 +44,13 @@ Same code, both tested.
 **Option B — self-hosted (your own PC or a VPS):**
 
 ```bash
-cd server
-cp .env.example .env    # then EDIT .env: set ADMIN_PASSWORD and KIOSK_TOKEN
-npm install
+npm install             # API dependencies (repo root)
+npm run build           # builds the admin UI into frontend/dist
+cp server/.env.example server/.env   # then EDIT it: set ADMIN_PASSWORD and KIOSK_TOKEN
 npm start               # http://localhost:8710  (SQLite in server/data/)
 ```
+
+Rebuild (`npm run build`) after pulling changes to the admin UI.
 
 Expose the port to the internet (port forward + dynamic DNS, reverse proxy,
 or a Cloudflare Tunnel — Second Life's simulators must be able to reach it).
@@ -177,8 +180,12 @@ usage instructions are in the script header and the design doc under
 - Server: Express + a storage layer (`server/src/storage.js`) with two
   drivers — built-in `node:sqlite` (WAL mode) or Postgres via `pg`, chosen
   by `DATABASE_URL`. Local SQLite file: `server/data/newsletter.db`
-  (gitignored). Vercel entry: `server/api/index.js` + `server/vercel.json`.
-- Admin UI: vanilla JS single page in `server/public/`, no build step.
+  (gitignored). Vercel entry: `api/index.js` + `vercel.json` (repo root).
+- Admin UI: React 18 + Vite + Tailwind in `frontend/` (component kit adapted
+  from Gratia). `npm run dev:api` (port 8710) plus `npm run dev:web`
+  (Vite on 3100, proxies `/api` and `/u`) for hot reload; `npm run build`
+  outputs `frontend/dist`, which the Express server also serves when
+  self-hosted.
 - Smoke test: start the server, then exercise `/api/*` — see the curl
   sequence in the design doc's API section for the expected flow
   (login → add subscriber → kiosk hello/work/report → send → stats).

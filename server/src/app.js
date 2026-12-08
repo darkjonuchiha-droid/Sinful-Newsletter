@@ -19,7 +19,16 @@ app.use(publicRoutes.router); // /u/... unsubscribe links (no auth)
 app.use('/api/kiosk', kioskApi.router);
 app.use('/api', adminApi.router);
 
-app.use(express.static(path.join(__dirname, '..', 'public')));
+// Self-hosting: serve the built React app (frontend/dist, from `npm run build`
+// at the repo root). On Vercel the CDN serves it and this never runs.
+const DIST = path.join(__dirname, '..', '..', 'frontend', 'dist');
+app.use(express.static(DIST, { index: false }));
+// SPA fallback: any other GET outside /api and /u is a client-side route.
+app.get(/^\/(?!api(?:\/|$)|u(?:\/|$)).*/, (req, res, next) => {
+  res.sendFile(path.join(DIST, 'index.html'), (err) => {
+    if (err) next(Object.assign(new Error('frontend not built — run `npm run build` at the repo root'), { status: 404 }));
+  });
+});
 
 // JSON error handler (malformed bodies, DB failures, etc.)
 app.use((err, req, res, next) => {
